@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio dos Logaritmos</title>
+<style>
+:root{--navy:#142d4e;--blue:#2563eb;--light:#eef4fb;--ink:#172033;--muted:#64748b;--green:#15803d;--red:#b91c1c;--gold:#d69e18}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#eaf1fa,#f8fafc);color:var(--ink);min-height:100vh}
+header{background:var(--navy);color:white;padding:25px 16px;text-align:center}header h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.25rem)}header p{margin:0;color:#dbeafe}
+main{max-width:900px;margin:24px auto;padding:0 14px 40px}.panel{background:white;border-radius:18px;padding:clamp(18px,4vw,30px);box-shadow:0 8px 28px #0f172a12;margin-bottom:18px}
+h2{margin-top:0;color:var(--navy)}label{display:block;font-weight:700;margin:14px 0 6px}input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font-size:1rem}
+button{border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:1rem;cursor:pointer;background:var(--blue);color:white}button:hover{filter:brightness(.95)}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#e2e8f0;color:#172033}.success{background:var(--green)}.danger{background:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.hidden{display:none!important}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}.level{padding:10px 5px;text-align:center;background:#e2e8f0;border-radius:10px;font-size:.85rem;color:#475569}.level.active{background:#dbeafe;color:#1d4ed8;font-weight:bold}.level.done{background:#dcfce7;color:#166534}
+.meter{height:12px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:12px 0}.meter>div{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#16a34a);transition:width .25s}
+.meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.92rem}.question{font-size:1.2rem;line-height:1.5;font-weight:700;margin:22px 0}
+.options{display:grid;gap:10px}.option{background:#f8fafc;color:var(--ink);border:1px solid #cbd5e1;text-align:left;padding:14px;font-weight:500}.option.selected{border:2px solid var(--blue);background:#eff6ff}.option.correct{border:2px solid var(--green);background:#f0fdf4}.option.wrong{border:2px solid var(--red);background:#fef2f2}
+.feedback{padding:14px;border-radius:10px;margin-top:15px;line-height:1.5}.feedback.good{background:#dcfce7;color:#14532d}.feedback.bad{background:#fee2e2;color:#7f1d1d}
+.scorebig{font-size:2.5rem;font-weight:800;color:var(--green);margin:5px 0}.small{font-size:.88rem;color:var(--muted);line-height:1.5}.table{width:100%;border-collapse:collapse;margin:12px 0}.table td,.table th{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}.table th{background:#f1f5f9}
+.status{padding:12px;border-radius:10px;background:#eff6ff;color:#1e40af;margin-top:12px}.status.error{background:#fee2e2;color:#991b1b}.status.ok{background:#dcfce7;color:#166534}
+footer{text-align:center;color:#64748b;font-size:.82rem;padding:10px}
+@media(max-width:560px){.levels{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.level{font-size:.7rem;padding:8px 2px}.meta{font-size:.8rem}}
+</style>
+</head>
+<body>
+<header><h1>🧠 DESAFIO DOS LOGARITMOS</h1><p>A Jornada do Conhecimento · 5 níveis · 15 desafios</p></header>
+<main>
+<section id="start" class="panel">
+<h2>Bem-vindo(a) ao desafio!</h2>
+<p>Avance por cinco níveis de dificuldade. Cada nível tem três perguntas. Leia com atenção: depois de confirmar uma resposta, ela não poderá ser alterada.</p>
+<label for="student">Nome do aluno</label><input id="student" maxlength="100" placeholder="Digite seu nome completo" autocomplete="name">
+<label for="classroom">Turma (opcional)</label><input id="classroom" maxlength="50" placeholder="Ex.: 1º ano A">
+<p class="small">O acesso é livre: não há senha nem cadastro. O nome é solicitado para identificar o relatório de desempenho.</p>
+<button id="startBtn">Começar a jornada</button>
+</section>
+
+<section id="game" class="panel hidden">
+<div class="meta"><span id="studentLabel"></span><span id="scoreLabel">Pontuação: 0</span></div>
+<div class="levels" id="levels"></div>
+<div class="meter"><div id="progress"></div></div>
+<div class="meta"><span id="questionCount">Pergunta 1 de 15</span><span id="levelPoints">Vale 10 pontos</span></div>
+<h2 id="levelTitle">Nível 1 – Explorador</h2>
+<div id="question" class="question"></div>
+<div id="options" class="options"></div>
+<div id="feedback" class="feedback hidden" aria-live="polite"></div>
+<div class="row" style="margin-top:18px"><button id="confirmBtn" disabled>Confirmar resposta</button><button id="nextBtn" class="hidden">Próxima pergunta</button></div>
+</section>
+
+<section id="result" class="panel hidden">
+<h2>🏆 Jornada concluída!</h2>
+<p id="finalStudent"></p><div class="scorebig" id="finalScore">0 / 300</div><p id="classification"></p>
+<div class="meter"><div id="finalProgress"></div></div>
+<h3>Desempenho por nível</h3><table class="table" id="levelTable"></table>
+<p id="summary"></p>
+<div class="row"><button id="sendBtn" class="success">Enviar relatório novamente</button><button id="pdfBtn" class="secondary">Imprimir / salvar em PDF</button></div>
+<div id="sendStatus" class="status hidden" aria-live="polite"></div>
+<p class="small">Destinatário: pedro.csouza@escola.seduc.pa.gov.br</p>
+<button id="restartBtn" class="secondary">Jogar novamente</button>
+</section>
+<footer>Material educativo de Matemática · Desafio dos Logaritmos</footer>
+</main>
+<script>
+// CONFIGURAÇÃO: cole abaixo a URL do aplicativo da Web publicado no Google Apps Script.
+const EMAIL_ENDPOINT = "COLE_AQUI_A_URL_DO_APPS_SCRIPT";
+
+const levels = [
+ {name:"Nível 1 – Explorador",points:10,questions:[
+  {q:"Quanto vale log₂ 8?",o:["2","3","4","8"],a:1,e:"Como 2³ = 8, temos log₂ 8 = 3."},
+  {q:"Qual é o valor de log₁₀ 100?",o:["1","2","10","100"],a:1,e:"Como 10² = 100, o logaritmo é 2."},
+  {q:"Na igualdade logₐ b = x, qual relação representa a definição de logaritmo?",o:["a + x = b","a · x = b","aˣ = b","bˣ = a"],a:2,e:"A definição é logₐ b = x se, e somente se, aˣ = b."}
+ ]},
+ {name:"Nível 2 – Aprendiz",points:15,questions:[
+  {q:"Se log₃ 81 = x, qual é o valor de x?",o:["2","3","4","9"],a:2,e:"Como 3⁴ = 81, x = 4."},
+  {q:"Qual é o valor de log₅ 1?",o:["0","1","5","Não existe"],a:0,e:"Para toda base a positiva e diferente de 1, logₐ 1 = 0, pois a⁰ = 1."},
+  {q:"Sabendo que log₂ x = 5, determine x.",o:["10","16","25","32"],a:3,e:"Passando para a forma exponencial: x = 2⁵ = 32."}
+ ]},
+ {name:"Nível 3 – Estrategista",points:20,questions:[
+  {q:"Calcule log₂ 8 + log₂ 4.",o:["4","5","6","7"],a:1,e:"log₂ 8 = 3 e log₂ 4 = 2. A soma é 5."},
+  {q:"Usando a propriedade do produto, calcule log₃ 9 + log₃ 27.",o:["3","4","5","6"],a:2,e:"Os valores são 2 e 3. A soma é 5; equivalentemente, log₃(9 · 27) = log₃ 243 = 5."},
+  {q:"Qual expressão é equivalente a logₐ(M/N), considerando M e N positivos?",o:["logₐ M + logₐ N","logₐ M − logₐ N","logₐ N − logₐ M","logₐ(M · N)"],a:1,e:"A propriedade do quociente estabelece logₐ(M/N) = logₐ M − logₐ N."}
+ ]},
+ {name:"Nível 4 – Especialista",points:25,questions:[
+  {q:"Resolva log₂(x + 2) = 3.",o:["x = 4","x = 5","x = 6","x = 8"],a:1,e:"x + 2 = 2³ = 8. Portanto, x = 6? Atenção: 8 − 2 = 6. Alternativa C."},
+  {q:"Resolva log₃(x − 1) = 2.",o:["x = 7","x = 8","x = 9","x = 10"],a:1,e:"x − 1 = 3² = 9; logo, x = 10. Alternativa D."},
+  {q:"Resolva log₁₀ x + log₁₀ 2 = 1.",o:["x = 2","x = 4","x = 5","x = 8"],a:1,e:"Pela propriedade do produto, log₁₀(2x) = 1. Então 2x = 10 e x = 5. Alternativa C."}
+ ]},
+ {name:"Nível 5 – Mestre dos Logaritmos",points:30,questions:[
+  {q:"Uma população é modelada por N = 100 · 2ᵗ. Após quantas horas ela atingirá 800 indivíduos?",o:["2 horas","3 horas","4 horas","5 horas"],a:1,e:"800 = 100 · 2ᵗ. Assim, 2ᵗ = 8 = 2³, portanto t = 3 horas."},
+  {q:"O pH é dado por pH = −log₁₀[H⁺]. Se [H⁺] = 10⁻⁴ mol/L, qual é o pH?",o:["−4","0","4","10"],a:2,e:"pH = −log₁₀(10⁻⁴) = −(−4) = 4."},
+  {q:"Uma aplicação cresce segundo M = 500 · 1,1ᵗ. Qual equação permite determinar o tempo t para o montante chegar a 665,50?",o:["log₁,₁(665,50/500) = t","log₁,₁(500/665,50) = t","log₁₀(665,50 + 500) = t","1,1 · t = 665,50"],a:0,e:"Dividindo por 500: 1,1ᵗ = 665,50/500. Aplicando logaritmo na base 1,1, obtemos t = log₁,₁(665,50/500)."}
+ ]}
+];
+// Ajustes de gabarito e explicações para as questões do nível 4 e 3.
+levels[2].questions[1].e="log₃ 9 = 2 e log₃ 27 = 3. A soma é 5.";
+levels[3].questions[0].a=2; levels[3].questions[0].e="x + 2 = 2³ = 8. Portanto, x = 6.";
+levels[3].questions[1].a=3;
+levels[3].questions[2].a=2;
+levels[4].questions[2].a=0;
+
+let student="", classroom="", index=0, score=0, selected=null, locked=false, answers=[];
+const $=id=>document.getElementById(id);
+const all=()=>levels.flatMap((l,li)=>l.questions.map((q,qi)=>({...q,li,qi,points:l.points})));
+const questions=all();
+function show(id){$(id).classList.remove("hidden")} function hide(id){$(id).classList.add("hidden")}
+function levelFor(i){return Math.floor(i/3)}
+function drawLevels(){ $("levels").innerHTML=levels.map((l,i)=>`<div class="level ${i===levelFor(index)?"active":i<levelFor(index)?"done":""}">${i+1}º<br>Nível</div>`).join("");}
+function render(){
+ const q=questions[index], li=q.li;
+ $("levelTitle").textContent=levels[li].name;
+ $("question").textContent=q.q;
+ $("options").innerHTML=q.o.map((v,i)=>`<button class="option" data-i="${i}">${String.fromCharCode(65+i)}) ${v}</button>`).join("");
+ [...$("options").querySelectorAll("button")].forEach(b=>b.addEventListener("click",()=>choose(Number(b.dataset.i))));
+ $("questionCount").textContent=`Pergunta ${index+1} de 15`;
+ $("levelPoints").textContent=`Vale ${q.points} pontos`;
+ $("scoreLabel").textContent=`Pontuação: ${score}`;
+ $("progress").style.width=`${index/15*100}%`;
+ $("studentLabel").textContent=student;
+ $("feedback").className="feedback hidden"; $("feedback").textContent="";
+ hide("nextBtn"); $("confirmBtn").disabled=true; show("confirmBtn"); selected=null;locked=false;drawLevels();
+}
+function choose(i){if(locked)return;selected=i;[...$("options").children].forEach((b,j)=>b.classList.toggle("selected",j===i));$("confirmBtn").disabled=false;}
+function confirmAnswer(){
+ if(selected===null||locked)return;locked=true;
+ const q=questions[index],ok=selected===q.a;
+ if(ok)score+=q.points;
+ answers.push({level:q.li+1,question:index+1,correct:ok,selected,correctAnswer:q.a,points:ok?q.points:0});
+ [...$("options").children].forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add("correct");if(j===selected&&!ok)b.classList.add("wrong");});
+ $("scoreLabel").textContent=`Pontuação: ${score}`;
+ $("feedback").className=`feedback ${ok?"good":"bad"}`;
+ $("feedback").innerHTML=`<strong>${ok?"Resposta correta! +"+q.points+" pontos.":"Resposta incorreta. Não foi pontuado."}</strong><br>${q.e}`;
+ hide("confirmBtn");show("nextBtn");$("nextBtn").textContent=index===14?"Ver resultado":"Próxima pergunta";
+}
+function classification(s){if(s<90)return"Aprendiz dos Logaritmos";if(s<150)return"Explorador Matemático";if(s<210)return"Estrategista Matemático";if(s<270)return"Especialista em Logaritmos";return"Mestre dos Logaritmos";}
+function finish(){
+ hide("game");show("result");$("finalStudent").textContent=`Aluno(a): ${student}${classroom?" · Turma: "+classroom:""}`;
+ $("finalScore").textContent=`${score} / 300`;const pct=Math.round(score/300*100);
+ $("classification").textContent=`Classificação: ${classification(score)}`;$("finalProgress").style.width=pct+"%";
+ $("summary").textContent=`Aproveitamento geral: ${pct}% · ${answers.filter(a=>a.correct).length} acertos e ${15-answers.filter(a=>a.correct).length} erros.`;
+ $("levelTable").innerHTML="<tr><th>Nível</th><th>Acertos</th><th>Pontuação</th></tr>"+levels.map((l,i)=>{let a=answers.filter(x=>x.level===i+1&&x.correct).length;return `<tr><td>${i+1} – ${l.name.split("–")[1]}</td><td>${a}/3</td><td>${a*l.points}/${3*l.points}</td></tr>`}).join("");
+ // Envio automático ao concluir a 15ª questão.
+ sendReport();
+}
+function report(){
+ const pct=Math.round(score/300*100);
+ return {student,classroom,recipient:"pedro.csouza@escola.seduc.pa.gov.br",date:new Date().toLocaleString("pt-BR"),score,maxScore:300,percentage:pct,classification:classification(score),correct:answers.filter(a=>a.correct).length,incorrect:answers.filter(a=>!a.correct).length,levels:levels.map((l,i)=>({level:i+1,name:l.name,correct:answers.filter(a=>a.level===i+1&&a.correct).length,score:answers.filter(a=>a.level===i+1).reduce((s,a)=>s+a.points,0),max:3*l.points})),answers};
+}
+$("startBtn").onclick=()=>{student=$("student").value.trim();classroom=$("classroom").value.trim();if(!student){alert("Informe o nome do aluno para iniciar.");$("student").focus();return;}hide("start");show("game");render();};
+$("confirmBtn").onclick=confirmAnswer;
+$("nextBtn").onclick=()=>{index++;if(index>=15)finish();else render();};
+$("restartBtn").onclick=()=>{index=0;score=0;selected=null;locked=false;answers=[];$("student").value=student;$("classroom").value=classroom;hide("result");show("start");};
+$("pdfBtn").onclick=()=>window.print();
+async function sendReport(){
+ const status=$("sendStatus");show("sendStatus");status.className="status";status.textContent="Encaminhando automaticamente o relatório ao e-mail do professor...";
+ if(!EMAIL_ENDPOINT.startsWith("https://script.google.com/")){status.className="status error";status.textContent="O envio automático ainda não foi configurado. Siga o guia e cole a URL do Apps Script no HTML.";return;}
+ $("sendBtn").disabled=true;
+ try{
+  let frame=document.getElementById("emailFrame");
+  if(!frame){frame=document.createElement("iframe");frame.name="emailFrame";frame.id="emailFrame";frame.style.display="none";document.body.appendChild(frame);}
+  const form=document.createElement("form");form.method="POST";form.action=EMAIL_ENDPOINT;form.target="emailFrame";form.style.display="none";
+  const field=document.createElement("input");field.type="hidden";field.name="payload";field.value=JSON.stringify(report());form.appendChild(field);
+  document.body.appendChild(form);form.submit();form.remove();
+  status.className="status ok";status.textContent="Relatório encaminhado automaticamente ao serviço de e-mail. O professor deverá recebê-lo em instantes. Se necessário, use “Enviar relatório novamente”.";
+ }catch(e){status.className="status error";status.textContent="Não foi possível encaminhar o relatório. Verifique a URL e a implantação do Apps Script.";}
+ finally{$("sendBtn").disabled=false;}
+}
+$("sendBtn").onclick=sendReport;
+window.addEventListener("beforeprint",()=>document.body.classList.add("printing"));
+</script>
+<style>
+@media print{body{background:white}header,#start,#game,footer,#sendBtn,#pdfBtn,#restartBtn,#sendStatus{display:none!important}main{margin:0;max-width:none}.panel{box-shadow:none;border:1px solid #ddd}.meter{border:1px solid #aaa}}
+</style>
+</body></html>
